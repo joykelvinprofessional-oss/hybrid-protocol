@@ -8,6 +8,7 @@ function play(steps,type,go=''){
  const screen=box(),name=head(''),time=E('strong'),info=tag(''),pause=button('Pause',toggle);
  screen.className='stack clock';screen.setAttribute('role','dialog');screen.setAttribute('aria-label','Session timer');
  let i=0,limit=Date.now()+steps[0][1]*1000,left=null,lock,ac,closed=false;
+ const visual=E('div',[],'visual'),next=E('div',[],'next'),progress=el('progress',{max:steps.length,'aria-label':'Session progress'});let shown=-1,stage;
  const full=steps.reduce((a,x)=>a+x[1],0);
  try{if(H.settings.sound)ac=new (window.AudioContext||window.webkitAudioContext)()}catch{}
  async function wake(){try{const w=await navigator.wakeLock.request('screen');if(closed)w.release();else lock=w}catch{}}
@@ -15,22 +16,30 @@ function play(steps,type,go=''){
  try{if(H.settings.vibration&&navigator.vibrate)navigator.vibrate(90);
  if(ac){let o=ac.createOscillator(),g=ac.createGain();g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.12)}}catch{}
  }
- function toggle(){if(left===null){left=Math.max(0,limit-Date.now());pause.textContent='Resume'}else{limit=Date.now()+left;left=null;pause.textContent='Pause'}}
+ function toggle(){if(left===null){left=Math.max(0,limit-Date.now());pause.textContent='Resume'}else{limit=Date.now()+left;left=null;pause.textContent='Pause'}if(stage)stage.freeze(left!==null)}
  function tick(){
  if(closed)return;
  let prev=i;
  while(left===null&&Date.now()>=limit){
- if(++i===steps.length){cue();end();H.router.go('log',[type,go||'new',Math.ceil(full/60)]);return}
+ if(++i===steps.length){cue();end();if(type==='prep'){toast('Warm-up complete. Begin your session when ready.');return}H.router.go('log',[type,go||'new',Math.ceil(full/60)]);return}
  limit+=steps[i][1]*1000;
  }
  if(i!==prev)cue();
+ if(shown!==i){
+ shown=i;
+ const n=steps[i][0],following=steps[i+1]?.[0],studio=H.studio;
+ stage=studio.indexOf(n)>=0?studio.demo(n):null;
+ visual.replaceChildren(...(stage?[stage,sub(studio.cues[n]||'Move comfortably. Switch sides halfway where needed.')]:[]));
+ next.replaceChildren(...(following?[...(studio.indexOf(following)>=0?[studio.thumb(following)]:[]),E('span',[tag('Up next'),E('div',following+' · '+steps[i+1][1]+'s')])]:[tag('Final movement')]));
+ }
+ progress.value=i+1-Math.max(0,left===null?limit-Date.now():left)/(steps[i][1]*1000);
  const s=Math.max(0,Math.ceil((left===null?limit-Date.now():left)/1000));
  info.textContent=(i+1)+' / '+steps.length;
  name.textContent=steps[i][0];time.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  }
  const id=setInterval(tick,200);
  end=()=>{closed=true;clearInterval(id);screen.remove();if(lock)lock.release().catch(()=>{});if(ac)ac.close().catch(()=>{});end=()=>{}};
- screen.append(info,name,time,row(pause,button('Skip',()=>{left=null;pause.textContent='Pause';limit=Date.now();tick()})),button('End session',()=>end()));
+ screen.append(progress,info,name,visual,time,row(pause,button('Skip',()=>{left=null;pause.textContent='Pause';limit=Date.now();tick()})),next,button('End session',()=>end()));
  document.body.append(screen);pause.focus();wake();tick();
 }
 function run(c,id){

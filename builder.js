@@ -131,18 +131,18 @@ function setup(){
  },'Create my calendar'));
 }
 function details(s,p){
- if(s.type==='strength')return box(D.ramp,s.extraRun?panel(head('Easy run · '+s.extraRun+' min'),'Part of today’s time cap. Run at conversational effort or alternate walking and jogging. Log separately.',link('Log run','#log/run/new/'+s.extraRun)):null,...s.lifts.map(x=>panel(link(x.name,'#library/strength/'+x.id),x.sets+' × '+x.reps+' · '+x.rest+' s rest')),sub(D.strengthGuide));
+ if(s.type==='strength')return box(H.studio.sequence(s.lifts,'Lifting session'),D.ramp,fold('Pre-lift movements',H.studio.sequence(D.routines[3].moves.map(name=>({name})),'Warm-up')),s.extraRun?panel(head('Easy run · '+s.extraRun+' min'),'Part of today’s time cap. Run at conversational effort or alternate walking and jogging. Log separately.',H.studio.prep('Easy',Math.min(5,s.extraRun)),link('Log run','#log/run/new/'+s.extraRun)):null,...s.lifts.map(x=>panel(link(x.name,'#library/strength/'+x.id),x.sets+' × '+x.reps+' · '+x.rest+' s rest')),sub(D.strengthGuide));
  if(s.type==='run'){
- const quality=['tempo','speed'].includes(s.k),n=Math.min(s.rounds+1,Math.floor((s.min-10)/4)),pace=s.k==='tempo'?'steady tempo · RPE 6–7':p.track===2?'controlled 10K effort · RPE 7':'hard · RPE 8';
- const prep=Math.min(5,Math.floor(s.min/4)),main=s.min-2*prep;
- return box(['Fitness','5K','10K'][p.track]+' · '+prep+' min walk or jog to start.',
+ const quality=['tempo','speed'].includes(s.k),pace=s.k==='tempo'?'steady tempo · RPE 6–7':p.track===2?'controlled 10K effort · RPE 7':'hard · RPE 8';
+ const prep=Math.min(5,Math.floor(s.min/4)),warm=quality?10:Math.min(s.k==='long'?7:5,Math.max(1,Math.floor(s.min/3))),main=s.min-prep-warm,n=Math.min(s.rounds+1,Math.floor(main/4));
+ return box(['Fitness','5K','10K'][p.track]+' · '+warm+' min warm-up included.',H.studio.prep(({speed:'Intervals',tempo:'Tempo',long:'Long'})[s.k]||'Easy',warm),head('Main run'),
  quality?n+' × (2 min '+pace+' + 2 min easy). '+(main-n*4)+' min relaxed.':main+' min '+(p.levels[0]?'conversational running, RPE 3–4. '+(s.k==='easy'&&main>15?'If fresh, include 3 × 15 s relaxed strides, walking 60 s between. Limit to two days a week.':''):'alternating 1 min jog and 1–2 min walk.'),
  prep+' min cool-down walk.',link('Training paces','#library/run'));
  }
- if(s.type==='hyrox')return box(s.k==='sim'?tag(s.week>4?'Full order · up to 8 rounds':'Half order · up to 4 rounds'):tag('Technique · easy effort'),'Warm up 3–5 min. Reserve 3 min to cool down. '+(s.k==='sim'?'Alternate easy runs up to 1 km with stations. Practise 30–60 s at a scaled load initially. Stop at the time cap, even mid-round.':'Practise a light station for 60 s then walk or jog 2 min.'),
+ if(s.type==='hyrox')return box(H.studio.prep('Easy'),s.k==='sim'?tag(s.week>4?'Full order · up to 8 rounds':'Half order · up to 4 rounds'):tag('Technique · easy effort'),'Use the 5 min warm-up above. Reserve 3 min to cool down. '+(s.k==='sim'?'Alternate easy runs up to 1 km with stations. Practise 30–60 s at a scaled load initially. Stop at the time cap, even mid-round.':'Practise a light station for 60 s then walk or jog 2 min.'),
  ...D.stations.map(([name,d,c,a],i)=>{const alt=[1,2].includes(i)&&!p.extra[2]||i===0&&!p.extra[1]||i===4&&!p.extra[0]||p.gear!==0&&i>=5;return sub(alt?a+' · use an easy range':name+' · '+d+' max · '+c)}).slice(s.k==='race'&&s.week%2?4:0,s.k==='sim'&&s.week>4||s.k==='race'&&s.week%2?8:4),link('Station guide','#library/hyrox'));
  if(s.type==='hiit')return box('Up to '+s.rounds+' rounds. Warm up 2 min, alternate 20 s work and 40 s rest. Walk to cool down.',button('Start circuit',()=>H.modules.timer.run(D.circuit(0,0,Math.min(s.min,3+4*s.rounds),0,true,3),s.id)));
- return box('Easy mobility. Rotate comfortable movements with breathing breaks. Skip painful ranges.',D.routines[0].moves.join(' · '),link('Choose routine','#library/flex'));
+ return box('Easy mobility. Rotate comfortable movements with breathing breaks. Skip painful ranges.',H.studio.flow({...D.routines[0],min:s.min},s.id),link('Choose routine','#library/flex'));
 }
 function calendar(id){
  const plan=get('plan');

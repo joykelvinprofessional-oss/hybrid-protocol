@@ -1,4 +1,4 @@
-const VERSION = '3.0.0';
+const VERSION = '4.0.0';
 const root = self.registration.scope;
 const prefix = 'hp:' + root + ':';
 const cacheName = prefix + VERSION;
@@ -6,15 +6,15 @@ const files = ('index.html style.css manifest.webmanifest icon.svg icon-192.png 
   'icon-512.png apple-touch-icon.png app.js views.js timer.js nutrition.js ' +
   'builder.js tracker.js charts.js report.js coach.html data-strength.js ' +
   'data-programs.js data-run.js data-hyrox.js data-flex.js data-hiit.js ' +
-  'data-nutrition.js').split(' ');
+  'data-nutrition.js motion-1.bin motion-2.bin motion-3.bin').split(' ');
 const urls = files.map(f => new URL('./' + f, root).href);
 async function refresh(cache, url) {
   const r = await fetch(url, {cache:'no-cache'});
-  if (r.ok && !r.redirected) await cache.put(url, r.clone()).catch(() => {});
+  if (r.ok && !r.redirected) await cache.put(url, r.clone());
   return r;
 }
 self.addEventListener('install', e => e.waitUntil(
-  caches.open(cacheName).then(c => Promise.allSettled(urls.map(u => refresh(c,u))))
+  caches.open(cacheName).then(c => Promise.all(urls.map(async u => {const r=await refresh(c,u);if(!r.ok||r.redirected)throw Error('Incomplete release')})))
 ));
 self.addEventListener('message', e => {
   if (e.data === 'ACTIVATE') e.waitUntil(self.skipWaiting());
@@ -33,8 +33,7 @@ self.addEventListener('fetch', e => {
   if (!urls.includes(key)) return;
   const cache = caches.open(cacheName);
   const hit = cache.then(c => c.match(key));
-  const data = key.startsWith(root + 'data-');
-  const fresh = hit.then(r => !r || data
+  const fresh = hit.then(r => !r
     ? cache.then(c => refresh(c,key)) : r);
   e.waitUntil(fresh.then(() => {}, () => {}));
   e.respondWith(hit.then(r => r || fresh).catch(() =>

@@ -21,7 +21,7 @@ D.racing=()=>{
  }
  pick.onchange=draw;draw();
  const clock=s=>Math.floor(s/60)+'m '+Math.round(s%60)+'s';
- return box(sub('Not affiliated with or endorsed by HYROX. Check the official rules. Editable examples include sled mass.'),field('Division',pick),cards,head('Split planner'),
+ return box(fold('Run warm-up',H.studio.prep('Easy')),sub('Not affiliated with or endorsed by HYROX. Check the official rules. Editable examples include sled mass.'),field('Division',pick),cards,head('Split planner'),
  form(box(field('Seconds per 1 km',pace),field('Transition seconds per round',trans),...times.map((n,i)=>field(D.stations[i][0]+' · seconds',n))),()=>{
  let sum=0;const rows=times.map((n,i)=>{sum+=+pace.value + +trans.value + +n.value;return sub((i+1)+' · '+D.stations[i][0]+' · '+clock(sum))});
  out.replaceChildren(head('Finish · '+clock(sum)),...rows);

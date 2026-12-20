@@ -37,8 +37,8 @@ const S = H.strings = {
   backup:'Export backup', restore:'Import backup', replace:'Replace your athlete data with this backup and repeat the safety check?',
   invalid:'Cannot restore this file. Check its format and available storage.',
   private:'Your data stays in this browser unless you share or export it. Clearing browser data can erase it. Backups include private details. Delete athlete data in Settings. Coach records are separate.',
-  help:'Android Chrome → Menu → Install app or Add to Home screen. iPhone Safari → Share → Add to Home Screen. Open online once before using offline.',
-  info:'Hybrid Protocol · v1.0 · Not affiliated with or endorsed by HYROX.',
+  help:'Android Chrome → Menu → Install app or Add to Home screen. iPhone Safari → Share → Add to Home Screen. Open online and allow about 41 MB for movement downloads before testing offline.',
+  info:'Hybrid Protocol · v2.0 Motion · Not affiliated with or endorsed by HYROX.',
   offline:'Offline', unavailable:'Offline setup unavailable. Reopen online over HTTPS.',
   terms:'RPE means effort out of 10. RIR means reps left before failure. VO₂ max measures maximum oxygen use. Threshold is a hard effort you can sustain for a limited time.'
 };

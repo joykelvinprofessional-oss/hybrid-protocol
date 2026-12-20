@@ -34,10 +34,10 @@ D.running=()=>{
  ...D.zones.map(([z,r,h,c],i)=>{
  const range=[[1.24,1.48],[1.23,1.45],[1.15,1.23],[1.05,1.11],[.96,1.02],[.89,.96],[.9,1],[1.1,1.5]][i];
  return panel(head(z),range.map(k=>H.units.pace(time(5000)*12*k)).join(' – '),
- 'RPE '+r+' · '+(h==='—'?'Use effort':h+'% max HR'),c);
+ 'RPE '+r+' · '+(h==='—'?'Use effort':h+'% max HR'),c,fold(z+' warm-up',H.studio.prep(z)));
  }),sub('Race equivalents use Daniels–Gilbert, with Riegel outside the working range. Training pace bands are coaching estimates relative to 5K pace. Ignore pace on hills.'));
  },'Estimate training paces');
- return box(calc,out,...[
+ return box(H.studio.choose(),head('Pace calculator'),calc,out,...[
  ['Warm-up and form','Walk then jog for 5–10 minutes. Relax your hands and land close to your centre. Avoid forcing a fixed cadence.'],
  ['Shoes, surfaces and hills','Choose comfortable shoes. Change terrain gradually. Shorten steps on climbs and descend gently.'],
  ['Heat and tired legs','Slow down or walk. Switch hard work to easy after heavy lifting. Stop if your gait changes or you feel unwell.'],

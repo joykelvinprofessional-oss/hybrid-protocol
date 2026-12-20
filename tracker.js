@@ -19,6 +19,7 @@ function editor([type,id,duration]){
  const rows=[],stations=[],notes=el('textarea',{maxlength:1800},old.notes||''),name=el('input',{maxlength:100,value:old.name||(session?session.name:types[type])});
  ui.append(field('Session name',name));
  if(type==='run'){
+ if(!old.id)ui.append(fold('Guided warm-up',H.studio.choose(({long:'Long',tempo:'Tempo',speed:'Intervals'})[session?.k])));
  const km=addN('km',imp()?'Miles':'Kilometres',5,.01,500);
  if(imp())km.value=(km.value/1.609344).toFixed(4);
  addN('hr','Average heart rate · optional','',30,250,1).required=false;
@@ -35,7 +36,10 @@ function editor([type,id,duration]){
  const setBox=box(),dl=el('datalist',{id:'exercises'},D.exercises.map(x=>el('option',{value:x.name})));
  function plus(x={}){
  const ex=el('input',{list:'exercises',required:true,maxlength:100,value:x.name||''}),kg=num(+((x.kg||0)*(imp()?2.20462262:1)).toFixed(2),0,2000),reps=num(x.reps||8,1,999,1),rir=num(x.rir==null?2:x.rir,0,10,1);
- const wrap=panel(field('Exercise',ex),row(field(imp()?'lb':'kg',kg),field('Reps',reps),field('RIR',rir)),
+ const preview=box();
+ const refreshDemo=()=>{const m=D.exercises.find(a=>a.name.toLowerCase()===ex.value.trim().toLowerCase());preview.replaceChildren(...(m?[fold('View movement',H.studio.demo(m.name),sub(m.cues[0]))]:[]))};
+ ex.addEventListener('input',refreshDemo);refreshDemo();
+ const wrap=panel(field('Exercise',ex),preview,row(field(imp()?'lb':'kg',kg),field('Reps',reps),field('RIR',rir)),
  row(button('Repeat set',()=>plus({name:ex.value,kg:kg.value/(imp()?2.20462262:1),reps:reps.value,rir:rir.value})),button('Remove',()=>wrap.remove())));
  rows.push(()=>wrap.parentNode?{name:ex.value.trim(),kg:+kg.value/(imp()?2.20462262:1),reps:+reps.value,rir:+rir.value}:null);
  setBox.append(wrap);
