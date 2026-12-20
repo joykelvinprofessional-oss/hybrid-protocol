@@ -1,4 +1,4 @@
-const VERSION = '4.0.0';
+const VERSION = '4.1.1';
 const root = self.registration.scope;
 const prefix = 'hp:' + root + ':';
 const cacheName = prefix + VERSION;
@@ -6,7 +6,7 @@ const files = ('index.html style.css manifest.webmanifest icon.svg icon-192.png 
   'icon-512.png apple-touch-icon.png app.js views.js timer.js nutrition.js ' +
   'builder.js tracker.js charts.js report.js coach.html data-strength.js ' +
   'data-programs.js data-run.js data-hyrox.js data-flex.js data-hiit.js ' +
-  'data-nutrition.js motion-1.bin motion-2.bin motion-3.bin').split(' ');
+  'data-nutrition.js anatomy-1.bin anatomy-2.bin anatomy-3.bin anatomy-4.bin anatomy-5.bin anatomy-6.bin anatomy-7.bin anatomy-8.bin').split(' ');
 const urls = files.map(f => new URL('./' + f, root).href);
 async function refresh(cache, url) {
   const r = await fetch(url, {cache:'no-cache'});
